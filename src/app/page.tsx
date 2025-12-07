@@ -1,103 +1,134 @@
+"use client";
 import Image from "next/image";
 
 export default function Home() {
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm/6 text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-[family-name:var(--font-geist-mono)] font-semibold">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div className="min-h-screen bg-[#f8fbff] flex">
+      {/* Sidebar */}
+      <aside className="w-64 bg-white border-r p-6 flex flex-col">
+        <div className="flex items-center gap-3 mb-10">
+          <div className="bg-[#00AEEF] p-2 rounded-lg">
+            <Image src="/logo.svg" alt="Logo" width={28} height={28} />
+          </div>
+          <h1 className="font-semibold text-gray-800 leading-tight">
+            Magang
+            <br />
+            <span className="text-sm text-gray-500">Portal Siswa</span>
+          </h1>
+        </div>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
+        <nav className="space-y-4 text-sm font-medium text-gray-600">
           <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="#"
+            className="flex items-center gap-3 text-[#00AEEF] bg-[#E6F7FF] p-2 rounded-md"
           >
+            <Image src="/icons/dashboard.svg" alt="" width={18} height={18} />
+            Dashboard
+          </a>
+          <a href="#" className="flex items-center gap-3 hover:text-[#00AEEF]">
+            <Image src="/icons/company.svg" alt="" width={18} height={18} />
+            DUDI
+          </a>
+          <a href="#" className="flex items-center gap-3 hover:text-[#00AEEF]">
+            <Image src="/icons/work.svg" alt="" width={18} height={18} />
+            Magang
+          </a>
+          <a href="#" className="flex items-center gap-3 hover:text-[#00AEEF]">
+            <Image src="/icons/book.svg" alt="" width={18} height={18} />
+            Logbook
+          </a>
+        </nav>
+
+        <div className="mt-auto text-xs text-gray-400 pt-10 border-t">
+          SMK Negeri 1 Surabaya <br /> v1.0
+        </div>
+      </aside>
+
+      {/* Main content */}
+      <main className="flex-1 p-10">
+        {/* Header */}
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h2 className="text-sm text-gray-500">SMK Negeri 1 Surabaya</h2>
+            <h1 className="text-xl font-semibold">
+              Sistem Pelaporan Magang Siswa
+            </h1>
+          </div>
+          <div className="flex items-center gap-3 bg-white p-2 px-4 rounded-full shadow-sm">
             <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
+              src="/icons/user.svg"
+              alt=""
               width={20}
               height={20}
+              className="text-gray-500"
             />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+            <span className="text-gray-700 text-sm">Ahmad Rizki</span>
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div className="flex gap-2 mb-6">
+          <button className="bg-[#00AEEF] text-white px-4 py-2 rounded-md text-sm font-medium">
+            Siswa
+          </button>
+          <button className="bg-gray-100 px-4 py-2 rounded-md text-sm text-gray-600">
+            Guru
+          </button>
+        </div>
+
+        {/* Content Card */}
+        <div className="bg-white p-6 rounded-xl shadow-sm">
+          <h3 className="font-semibold text-lg mb-2">Status Magang Saya</h3>
+          <p className="text-sm text-gray-500 mb-6">
+            Lihat informasi detail tempat dan status magang Anda.
+          </p>
+
+          <div className="grid grid-cols-2 gap-4 text-sm">
+            <div>
+              <p className="text-gray-500">Nama Siswa</p>
+              <p className="font-semibold text-gray-800">Ahmad Rizki</p>
+            </div>
+            <div>
+              <p className="text-gray-500">NIS</p>
+              <p className="font-semibold text-gray-800">2024001</p>
+            </div>
+            <div>
+              <p className="text-gray-500">Kelas</p>
+              <p className="font-semibold text-gray-800">XII RPL 1</p>
+            </div>
+            <div>
+              <p className="text-gray-500">Jurusan</p>
+              <p className="font-semibold text-gray-800">
+                Rekayasa Perangkat Lunak
+              </p>
+            </div>
+            <div>
+              <p className="text-gray-500">Nama Perusahaan</p>
+              <p className="font-semibold text-gray-800">PT Kreatif Teknologi</p>
+            </div>
+            <div>
+              <p className="text-gray-500">Alamat Perusahaan</p>
+              <p className="font-semibold text-gray-800">Jakarta</p>
+            </div>
+            <div>
+              <p className="text-gray-500">Periode Magang</p>
+              <p className="font-semibold text-gray-800">
+                1 Feb 2024 s.d 1 Mei 2024
+              </p>
+            </div>
+            <div>
+              <p className="text-gray-500">Status</p>
+              <span className="bg-green-100 text-green-700 text-xs font-semibold px-2 py-1 rounded-full">
+                Aktif
+              </span>
+            </div>
+            <div>
+              <p className="text-gray-500">Nilai Akhir</p>
+              <p className="font-semibold text-gray-800">88</p>
+            </div>
+          </div>
         </div>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
     </div>
   );
 }
