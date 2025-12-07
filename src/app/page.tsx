@@ -1,134 +1,173 @@
 "use client";
-import Image from "next/image";
 
-export default function Home() {
+import { useState } from "react";
+import { supabase } from "@/lib/supabaseClient";
+import { useRouter } from "next/navigation";
+import ReCAPTCHA from "react-google-recaptcha";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useEffect } from "react";
+
+export default function LoginPage() {
+  const router = useRouter();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
+
+  // tambahan untuk session
+  const [session, setSession] = useState<any>(null);
+
+  // --------------------------
+  // GABUNGAN: SESSION LISTENER
+  // --------------------------
+  useEffect(() => {
+    const getSession = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      setSession(session);
+    };
+
+    getSession();
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+    });
+
+    return () => listener.subscription.unsubscribe();
+  }, []);
+  // --------------------------
+
+
+  const handleLogin = async () => {
+    if (!email || !password) {
+      alert("Semua field wajib diisi!");
+      return;
+}
+
+    setLoading(true);
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    setLoading(false);
+
+    if (error) {
+      alert("Login gagal: " + error.message);
+      return;
+    }
+
+    alert("Login berhasil!");
+    router.push("/dashboard");
+  };
+
+  const handleGoogleLogin = async () => {
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${window.location.origin}/auth/callback` },
+  });
+
+  if (error) alert(error.message);
+};
+
+
+  const handleResetPassword = async () => {
+    if (!email) {
+      alert("Masukkan email terlebih dahulu untuk mengatur ulang password.");
+      return;
+    }
+
+    setResetLoading(true);
+
+    const redirectTo =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/reset-password`
+        : undefined;
+
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo,
+    });
+
+    setResetLoading(false);
+
+    if (error) {
+      alert("Gagal mengirim tautan reset: " + error.message);
+      return;
+    }
+
+    alert("Tautan reset password telah dikirim ke email kamu.");
+  };
+
   return (
-    <div className="min-h-screen bg-[#f8fbff] flex">
-      {/* Sidebar */}
-      <aside className="w-64 bg-white border-r p-6 flex flex-col">
-        <div className="flex items-center gap-3 mb-10">
-          <div className="bg-[#00AEEF] p-2 rounded-lg">
-            <Image src="/logo.svg" alt="Logo" width={28} height={28} />
-          </div>
-          <h1 className="font-semibold text-gray-800 leading-tight">
-            Magang
-            <br />
-            <span className="text-sm text-gray-500">Portal Siswa</span>
-          </h1>
-        </div>
+    <div className="min-h-screen flex items-center justify-center bg-gray-100">
+      <div className="bg-white p-8 rounded-lg shadow w-96">
+        <h1 className="text-2xl font-bold mb-5 text-center">Login</h1>
 
-        <nav className="space-y-4 text-sm font-medium text-gray-600">
-          <a
-            href="#"
-            className="flex items-center gap-3 text-[#00AEEF] bg-[#E6F7FF] p-2 rounded-md"
+        {/* EMAIL */}
+        {loading ? (
+          <Skeleton className="w-full h-10 mb-3" />
+        ) : (
+          <input
+            type="email"
+            placeholder="Email"
+            className="w-full border p-2 rounded mb-3"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        )}
+
+        {/* PASSWORD */}
+        {loading ? (
+          <Skeleton className="w-full h-10 mb-4" />
+        ) : (
+          <input
+            type="password"
+            placeholder="Password"
+            className="w-full border p-2 rounded mb-4"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        )}
+
+        {/* RECAPTCHA */}
+
+
+        <div className="flex flex-col gap-4">
+          {/* Button Google */}
+          <button
+            onClick={handleGoogleLogin}
+            className="w-full border flex items-center justify-center gap-3 py-2 rounded-lg hover:bg-gray-100 transition"
           >
-            <Image src="/icons/dashboard.svg" alt="" width={18} height={18} />
-            Dashboard
-          </a>
-          <a href="#" className="flex items-center gap-3 hover:text-[#00AEEF]">
-            <Image src="/icons/company.svg" alt="" width={18} height={18} />
-            DUDI
-          </a>
-          <a href="#" className="flex items-center gap-3 hover:text-[#00AEEF]">
-            <Image src="/icons/work.svg" alt="" width={18} height={18} />
-            Magang
-          </a>
-          <a href="#" className="flex items-center gap-3 hover:text-[#00AEEF]">
-            <Image src="/icons/book.svg" alt="" width={18} height={18} />
-            Logbook
-          </a>
-        </nav>
-
-        <div className="mt-auto text-xs text-gray-400 pt-10 border-t">
-          SMK Negeri 1 Surabaya <br /> v1.0
-        </div>
-      </aside>
-
-      {/* Main content */}
-      <main className="flex-1 p-10">
-        {/* Header */}
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <h2 className="text-sm text-gray-500">SMK Negeri 1 Surabaya</h2>
-            <h1 className="text-xl font-semibold">
-              Sistem Pelaporan Magang Siswa
-            </h1>
-          </div>
-          <div className="flex items-center gap-3 bg-white p-2 px-4 rounded-full shadow-sm">
-            <Image
-              src="/icons/user.svg"
-              alt=""
-              width={20}
-              height={20}
-              className="text-gray-500"
+            <img
+              src="https://cdn-icons-png.flaticon.com/512/281/281764.png"
+              className="w-5 h-5"
             />
-            <span className="text-gray-700 text-sm">Ahmad Rizki</span>
-          </div>
-        </div>
-
-        {/* Tabs */}
-        <div className="flex gap-2 mb-6">
-          <button className="bg-[#00AEEF] text-white px-4 py-2 rounded-md text-sm font-medium">
-            Siswa
+            Daftar / Login dengan Google
           </button>
-          <button className="bg-gray-100 px-4 py-2 rounded-md text-sm text-gray-600">
-            Guru
+
+          {/* BUTTON LOGIN */}
+          <button
+            onClick={handleLogin}
+            className="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600 disabled:bg-blue-300"
+            disabled={loading}
+          >
+            {loading ? "Loading..." : "Login"}
           </button>
         </div>
 
-        {/* Content Card */}
-        <div className="bg-white p-6 rounded-xl shadow-sm">
-          <h3 className="font-semibold text-lg mb-2">Status Magang Saya</h3>
-          <p className="text-sm text-gray-500 mb-6">
-            Lihat informasi detail tempat dan status magang Anda.
-          </p>
-
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            <div>
-              <p className="text-gray-500">Nama Siswa</p>
-              <p className="font-semibold text-gray-800">Ahmad Rizki</p>
-            </div>
-            <div>
-              <p className="text-gray-500">NIS</p>
-              <p className="font-semibold text-gray-800">2024001</p>
-            </div>
-            <div>
-              <p className="text-gray-500">Kelas</p>
-              <p className="font-semibold text-gray-800">XII RPL 1</p>
-            </div>
-            <div>
-              <p className="text-gray-500">Jurusan</p>
-              <p className="font-semibold text-gray-800">
-                Rekayasa Perangkat Lunak
-              </p>
-            </div>
-            <div>
-              <p className="text-gray-500">Nama Perusahaan</p>
-              <p className="font-semibold text-gray-800">PT Kreatif Teknologi</p>
-            </div>
-            <div>
-              <p className="text-gray-500">Alamat Perusahaan</p>
-              <p className="font-semibold text-gray-800">Jakarta</p>
-            </div>
-            <div>
-              <p className="text-gray-500">Periode Magang</p>
-              <p className="font-semibold text-gray-800">
-                1 Feb 2024 s.d 1 Mei 2024
-              </p>
-            </div>
-            <div>
-              <p className="text-gray-500">Status</p>
-              <span className="bg-green-100 text-green-700 text-xs font-semibold px-2 py-1 rounded-full">
-                Aktif
-              </span>
-            </div>
-            <div>
-              <p className="text-gray-500">Nilai Akhir</p>
-              <p className="font-semibold text-gray-800">88</p>
-            </div>
-          </div>
+        <div className="text-center mt-3">
+          <button
+            type="button"
+            onClick={handleResetPassword}
+            className="text-sm text-blue-600 hover:underline disabled:text-blue-300"
+            disabled={resetLoading || loading}
+          >
+            {resetLoading ? "Mengirim tautan..." : "Lupa password?"}
+          </button>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
